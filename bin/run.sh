@@ -40,7 +40,7 @@ test_output=$(sqlite3 -bail < "./${slug}_test.sql" 2>&1)
 # Write the results.json file based on the exit code of the command that was 
 # just executed that tested the implementation file
 if [ $? -ne 0 ]; then
-    jq -n --arg output "${test_output}" '{version: 3, status: "error", message: $output}' > ${results_file}
+    jq -n --arg output "${test_output}" '{features: {tests: ["results_per_test", "task_ids"]}, status: "error", message: $output}' > ${results_file}
 else
     if [ -s "user_output.md" ]; then
         test_result=$(
@@ -51,7 +51,7 @@ else
     else
         test_result=$(cat output.json)
     fi
-    jq -n --argjson tests "${test_result}" '{ "version": 3, "status": "fail", "message": null, "tests": $tests } | del(..|nulls) | .status = if  any(.tests[]; .status == "fail") then "fail" else "pass" end' > results.json
+    jq -n --argjson tests "${test_result}" '{features: {tests: ["results_per_test", "task_ids"]}, status: "fail", message: null, tests: $tests } | del(..|nulls) | .status = if  any(.tests[]; .status == "fail") then "fail" else "pass" end' > results.json
     rm ./user_output.md
     rm ./output.json
 fi
